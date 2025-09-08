@@ -1,0 +1,16 @@
+{
+  "openapi": "3.0.3",
+  "info": {"title": "Pailey API", "version": "1.0.0"},
+  "servers": [{"url": "http://localhost:8000"}],
+  "paths": {
+    "/health": {"get": {"summary": "Health", "responses": {"200": {"description": "OK","content":{"application/json":{"schema":{"type":"object","properties":{"status":{"type":"string"}}}}}}}}},
+    "/v1/pay": {"post": {"summary": "Create Payment","parameters":[{"in":"header","name":"Idempotency-Key","schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"agent_id":{"type":"string"},"amount_cents":{"type":"integer"},"currency":{"type":"string"},"purpose":{"type":"string"},"metadata":{"type":"object"}}}}}},"responses":{"200":{"description":"Created","content":{"application/json":{"schema":{"type":"object","properties":{"payment_id":{"type":"string"},"status":{"type":"string"},"checkout_url":{"type":"string"},"amount_cents":{"type":"integer"},"currency":{"type":"string"}}}}}}}}},
+    "/v1/request_payment": {"post": {"summary": "Request Payment","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"agent_id":{"type":"string"},"amount_cents":{"type":"integer"},"currency":{"type":"string"},"memo":{"type":"string"}}}}}},"responses":{"200":{"description":"Created"}}}},
+    "/v1/payout": {"post": {"summary": "Create Payout","parameters":[{"in":"header","name":"Idempotency-Key","schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"agent_id":{"type":"string"},"amount_cents":{"type":"integer"},"currency":{"type":"string"}}}}}},"responses":{"200":{"description":"Created"},"400":{"description":"Insufficient funds"}}}},
+    "/v1/balance": {"get": {"summary": "Get Balance","parameters":[{"in":"query","name":"agent_id","required":true,"schema":{"type":"string"}},{"in":"query","name":"currency","schema":{"type":"string","default":"usd"}}],"responses":{"200":{"description":"Balance","content":{"application/json":{"schema":{"type":"object","properties":{"agent_id":{"type":"string"},"currency":{"type":"string"},"balance_cents":{"type":"integer"},"balance_formatted":{"type":"string"}}}}}}}}},
+    "/v1/transactions": {"get": {"summary": "List Transactions","parameters":[{"in":"query","name":"agent_id","required":true,"schema":{"type":"string"}},{"in":"query","name":"limit","schema":{"type":"integer","default":50}}],"responses":{"200":{"description":"OK"}}}},
+    "/v1/webhook/stripe": {"post": {"summary": "Stripe Webhook","responses":{"200":{"description":"Processed"},"400":{"description":"Invalid signature"}}}}
+  }
+}
+
+
